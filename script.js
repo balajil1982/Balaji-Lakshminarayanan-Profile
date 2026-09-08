@@ -282,3 +282,37 @@ suggestedQuestions.forEach(function (button) {
 ```
 
 });
+
+// ==========================================
+// CLICKABLE SUGGESTED QUESTIONS
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const questionInput =
+        document.getElementById("ai-question");
+
+    const questionButtons =
+        document.querySelectorAll(".question-chip");
+
+    questionButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const question =
+                button.getAttribute("data-question");
+
+            // Put selected question into textbox
+            questionInput.value = question;
+
+            // Focus textbox
+            questionInput.focus();
+
+            // Automatically ask Balaji AI
+            askBalajiAI();
+
+        });
+
+    });
+
+});

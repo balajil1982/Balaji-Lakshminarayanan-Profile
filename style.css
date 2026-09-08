@@ -792,3 +792,75 @@ MOBILE
 ```
 
 }
+
+/* ==========================================
+   BALAJI AI SUGGESTED QUESTIONS
+========================================== */
+
+.suggested-questions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.question-chip {
+    width: 100%;
+    padding: 10px 14px;
+
+    background: linear-gradient(
+        135deg,
+        #eef4ff,
+        #f8f1ff
+    );
+
+    border: 1px solid #b9cfff;
+    border-radius: 20px;
+
+    color: #174ea6;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    text-align: left;
+
+    transition: all 0.2s ease;
+}
+
+.question-chip:hover {
+
+    background: linear-gradient(
+        135deg,
+        #dceaff,
+        #eee0ff
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 15px rgba(37, 99, 235, 0.15);
+}
+
+.question-chip:active {
+    transform: scale(0.98);
+}
+
+.question-chip:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+
+    .suggested-questions {
+        grid-template-columns: 1fr;
+    }
+
+    .question-chip {
+        font-size: 13px;
+    }
+
+}
