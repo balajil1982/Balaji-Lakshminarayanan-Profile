@@ -1,22 +1,99 @@
+/* ==========================================================
+   BALAJI AI ASSISTANT
+========================================================== */
+
+/*
+   Render backend API
+*/
 const API_URL = "https://balaji-ai-agent.onrender.com/ask";
 
-document.addEventListener("DOMContentLoaded", function () {
 
-```
+/* ==========================================================
+   GET HTML ELEMENTS
+========================================================== */
+
 const questionInput = document.getElementById("ai-question");
+
 const askButton = document.getElementById("ask-ai-btn");
+
 const answerBox = document.getElementById("ai-answer");
+
 const loadingBox = document.getElementById("ai-loading");
+
 const sourcesBox = document.getElementById("ai-sources");
 
-// =====================================================
-// ASK BALAJI AI
-// =====================================================
+const questionButtons =
+    document.querySelectorAll(".question-button");
+
+
+/* ==========================================================
+   CLICK "TRY ASKING" QUESTION
+========================================================== */
+
+questionButtons.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        /*
+           Get the question stored in data-question
+        */
+        const question =
+            button.getAttribute("data-question");
+
+
+        /*
+           Put the selected question into
+           the AI text box
+        */
+        questionInput.value = question;
+
+
+        /*
+           Scroll smoothly to the question box
+        */
+        questionInput.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+
+        /*
+           Put cursor inside the text box
+        */
+        setTimeout(function() {
+
+            questionInput.focus();
+
+        }, 400);
+
+
+        /*
+           Select the question text
+           so the user can easily replace/edit it
+        */
+        questionInput.select();
+
+    });
+
+});
+
+
+/* ==========================================================
+   ASK BALAJI AI
+========================================================== */
 
 async function askBalajiAI() {
 
-    const question = questionInput.value.trim();
+    /*
+       Get question
+    */
+    const question =
+        questionInput.value.trim();
 
+
+    /*
+       Validate
+    */
     if (!question) {
 
         answerBox.innerHTML = `
@@ -25,7 +102,8 @@ async function askBalajiAI() {
             </div>
 
             <p>
-                Please enter a question.
+                Please select a question or type a question
+                in the text box.
             </p>
         `;
 
@@ -35,15 +113,21 @@ async function askBalajiAI() {
     }
 
 
-    // Disable button
+    /*
+       Disable button
+    */
     askButton.disabled = true;
 
 
-    // Show loading
-    loadingBox.style.display = "flex";
+    /*
+       Show loading
+    */
+    loadingBox.style.display = "block";
 
 
-    // Clear previous answer
+    /*
+       Clear previous answer
+    */
     answerBox.innerHTML = `
         <div class="answer-title">
             🤖 Balaji AI
@@ -55,18 +139,23 @@ async function askBalajiAI() {
     `;
 
 
+    /*
+       Clear sources
+    */
     sourcesBox.innerHTML = "";
 
 
     try {
 
+        /*
+           Call Render API
+        */
         const response = await fetch(API_URL, {
 
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
+                "Content-Type": "application/json"
             },
 
             body: JSON.stringify({
@@ -76,37 +165,52 @@ async function askBalajiAI() {
         });
 
 
+        /*
+           Check API response
+        */
         if (!response.ok) {
 
             throw new Error(
-                "API returned status " + response.status
+                `API error: ${response.status}`
             );
 
         }
 
 
-        const data = await response.json();
+        /*
+           Convert response to JSON
+        */
+        const data =
+            await response.json();
 
 
-        // =================================================
-        // DISPLAY ANSWER
-        // =================================================
+        /*
+           Get answer
+        */
+        const answer =
+            data.answer ||
+            "I could not find an answer.";
 
+
+        /*
+           Display answer
+        */
         answerBox.innerHTML = `
+
             <div class="answer-title">
                 🤖 Balaji AI
             </div>
 
             <p>
-                ${formatAnswer(data.answer)}
+                ${formatAnswer(answer)}
             </p>
+
         `;
 
 
-        // =================================================
-        // DISPLAY SOURCES
-        // =================================================
-
+        /*
+           Display sources if available
+        */
         if (
             data.sources &&
             Array.isArray(data.sources) &&
@@ -114,16 +218,15 @@ async function askBalajiAI() {
         ) {
 
             sourcesBox.innerHTML = `
-                <div class="source-title">
+
+                <div class="sources-title">
                     📚 Sources
                 </div>
 
-                <div class="source-list">
-                    ${data.sources
-                        .map(source => `<span>${escapeHTML(source)}</span>`)
-                        .join("")
-                    }
+                <div class="sources-list">
+                    ${data.sources.join(", ")}
                 </div>
+
             `;
 
         }
@@ -131,32 +234,45 @@ async function askBalajiAI() {
 
     } catch (error) {
 
+        /*
+           Log technical error
+        */
         console.error(
-            "Balaji AI connection error:",
+            "Balaji AI Error:",
             error
         );
 
 
+        /*
+           Display friendly message
+        */
         answerBox.innerHTML = `
+
             <div class="answer-title">
                 🤖 Balaji AI
             </div>
 
-            <p class="error-message">
+            <p>
                 Sorry, I couldn't connect to the AI service.
-                Please try again.
             </p>
 
-            <small>
-                The AI backend may be waking up.
-                Please wait a few seconds and try again.
-            </small>
+            <p>
+                Please try again in a few seconds.
+            </p>
+
         `;
 
     } finally {
 
+        /*
+           Enable button
+        */
         askButton.disabled = false;
 
+
+        /*
+           Hide loading
+        */
         loadingBox.style.display = "none";
 
     }
@@ -164,155 +280,64 @@ async function askBalajiAI() {
 }
 
 
-// =====================================================
-// FORMAT ANSWER
-// =====================================================
+/* ==========================================================
+   FORMAT AI ANSWER
+========================================================== */
 
 function formatAnswer(text) {
 
-    if (!text) {
-        return "No answer was returned.";
-    }
+    /*
+       Basic HTML escaping for safer rendering
+    */
+    const safeText = String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 
 
-    return escapeHTML(text)
-        .replace(/\n\n/g, "<br><br>")
+    /*
+       Convert line breaks to HTML
+    */
+    return safeText
+        .replace(/\r\n/g, "<br>")
         .replace(/\n/g, "<br>");
 
 }
 
 
-// =====================================================
-// HTML ESCAPE
-// =====================================================
+/* ==========================================================
+   ASK BUTTON CLICK
+========================================================== */
 
-function escapeHTML(text) {
-
-    const div = document.createElement("div");
-
-    div.textContent = text;
-
-    return div.innerHTML;
-
-}
+askButton.addEventListener(
+    "click",
+    askBalajiAI
+);
 
 
-// =====================================================
-// MAIN ASK BUTTON
-// =====================================================
+/* ==========================================================
+   ENTER KEY
+========================================================== */
 
-if (askButton) {
+questionInput.addEventListener(
+    "keydown",
+    function(event) {
 
-    askButton.addEventListener(
-        "click",
-        askBalajiAI
-    );
+        /*
+           Enter without Shift = Ask AI
+        */
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey
+        ) {
 
-}
+            event.preventDefault();
 
-
-// =====================================================
-// ENTER KEY
-// =====================================================
-
-if (questionInput) {
-
-    questionInput.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (
-                event.key === "Enter" &&
-                !event.shiftKey
-            ) {
-
-                event.preventDefault();
-
-                askBalajiAI();
-
-            }
-
-        }
-    );
-
-}
-
-
-// =====================================================
-// CLICKABLE SUGGESTED QUESTIONS
-// =====================================================
-
-const suggestedQuestions =
-    document.querySelectorAll(".ai-question");
-
-
-suggestedQuestions.forEach(function (button) {
-
-    button.addEventListener(
-        "click",
-        function () {
-
-            const selectedQuestion =
-                this.textContent.trim();
-
-
-            // Put question into textbox
-            questionInput.value =
-                selectedQuestion;
-
-
-            // Scroll to textbox
-            questionInput.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
-
-
-            // Focus textbox
-            questionInput.focus();
-
-
-            // Automatically ask AI
             askBalajiAI();
 
         }
-    );
 
-});
-```
-
-});
-
-// ==========================================
-// CLICKABLE SUGGESTED QUESTIONS
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const questionInput =
-        document.getElementById("ai-question");
-
-    const questionButtons =
-        document.querySelectorAll(".question-chip");
-
-    questionButtons.forEach(function (button) {
-
-        button.addEventListener("click", function () {
-
-            const question =
-                button.getAttribute("data-question");
-
-            // Put selected question into textbox
-            questionInput.value = question;
-
-            // Focus textbox
-            questionInput.focus();
-
-            // Automatically ask Balaji AI
-            askBalajiAI();
-
-        });
-
-    });
-
-});
+    }
+);
