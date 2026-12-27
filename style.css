@@ -921,6 +921,65 @@ footer hr {
 }
 
 
+
+/* ==========================================================
+   CERTIFICATIONS
+========================================================== */
+
+.cert-intro {
+    margin: -5px 0 24px;
+    color: #475569;
+}
+
+.certification-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.certification-card {
+    padding: 22px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+    border: 1px solid #dbeafe;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.certification-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09);
+}
+
+.certification-card h3 {
+    margin: 0 0 12px;
+    color: #312e81;
+    font-size: 18px;
+}
+
+.certification-card ul {
+    margin: 0;
+    padding-left: 21px;
+}
+
+.certification-card li {
+    margin: 9px 0;
+}
+
+.cert-note,
+.cert-disclaimer {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.cert-disclaimer {
+    margin-top: 22px;
+    padding: 13px 16px;
+    border-left: 4px solid #6366f1;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
 /* ==========================================================
    MOBILE
 ========================================================== */
@@ -964,6 +1023,14 @@ footer hr {
         height: 55px;
 
         font-size: 28px;
+    }
+
+    .certification-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .certification-card {
+        padding: 18px;
     }
 
     .question-grid {
