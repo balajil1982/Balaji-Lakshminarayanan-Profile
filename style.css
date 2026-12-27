@@ -923,47 +923,74 @@ footer hr {
 
 
 /* ==========================================================
-   CERTIFICATIONS
+   CERTIFICATIONS & PROJECT CARDS
 ========================================================== */
 
 .cert-intro {
-    margin: -5px 0 24px;
+    margin: -5px 0 22px;
     color: #475569;
 }
 
 .certification-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     gap: 18px;
+    align-items: start;
 }
 
 .certification-card {
-    padding: 22px;
+    padding: 20px;
     border-radius: 15px;
     background: linear-gradient(135deg, #eff6ff, #f5f3ff);
     border: 1px solid #dbeafe;
     box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
     transition: transform 0.2s, box-shadow 0.2s;
+    overflow-wrap: anywhere;
 }
 
 .certification-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09);
 }
 
 .certification-card h3 {
     margin: 0 0 12px;
-    color: #312e81;
+    color: #1d4ed8;
     font-size: 18px;
+    line-height: 1.4;
+}
+
+.certification-card h4 {
+    margin: 15px 0 6px;
+    color: #3730a3;
+    font-size: 14px;
 }
 
 .certification-card ul {
     margin: 0;
-    padding-left: 21px;
+    padding-left: 19px;
 }
 
 .certification-card li {
-    margin: 9px 0;
+    margin: 6px 0;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.certification-card p {
+    font-size: 14px;
+}
+
+.certification-card a,
+.project-card a {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.certification-card a:hover,
+.project-card a:hover {
+    text-decoration: underline;
 }
 
 .cert-note,
@@ -979,6 +1006,17 @@ footer hr {
     background: #f8fafc;
     border-radius: 8px;
 }
+
+@media (max-width: 700px) {
+    .certification-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .certification-card {
+        padding: 18px;
+    }
+}
+
 
 /* ==========================================================
    MOBILE
@@ -1023,14 +1061,6 @@ footer hr {
         height: 55px;
 
         font-size: 28px;
-    }
-
-    .certification-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .certification-card {
-        padding: 18px;
     }
 
     .question-grid {
