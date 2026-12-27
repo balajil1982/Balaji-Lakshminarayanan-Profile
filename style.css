@@ -1078,3 +1078,21 @@ footer hr {
     }
 
 }
+
+/* AI QUESTION BUTTON INTERACTION FIX */
+.question-grid,
+.question-button {
+    position: relative;
+    pointer-events: auto;
+}
+.question-button {
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.question-button:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.35);
+    outline-offset: 2px;
+}
