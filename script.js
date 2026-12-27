@@ -1,3 +1,23 @@
+/* Global handler used directly by each suggested-question button. */
+window.selectAIQuestion = function(button) {
+    const input = document.getElementById("ai-question");
+    if (!input) {
+        console.error("Balaji AI: question input #ai-question was not found.");
+        return;
+    }
+    const question = button.getAttribute("data-question") || button.textContent.trim();
+    input.value = question;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+
+    if (typeof window.askBalajiAI === "function") {
+        window.askBalajiAI();
+    } else {
+        const askButton = document.getElementById("ask-ai-btn");
+        if (askButton) askButton.click();
+    }
+};
+
 /* ==========================================================
    BALAJI AI ASSISTANT
    Local profile answers + Render AI fallback
@@ -323,3 +343,5 @@ if (questionInput) {
         }
     });
 }
+
+window.askBalajiAI = askBalajiAI;
