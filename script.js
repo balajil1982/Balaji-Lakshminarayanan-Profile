@@ -1,1080 +1,325 @@
 /* ==========================================================
-   GLOBAL
+   BALAJI AI ASSISTANT
+   Local profile answers + Render AI fallback
 ========================================================== */
 
-* {
-    box-sizing: border-box;
-}
+const API_URL = "https://balaji-ai-agent.onrender.com/ask";
 
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    margin: 0;
-    font-family:
-        "Segoe UI",
-        Arial,
-        sans-serif;
-
-    background:
-        linear-gradient(
-            135deg,
-            #f5f7ff,
-            #eef6ff
-        );
-
-    color: #1e293b;
-
-    line-height: 1.7;
-}
-
+const questionInput = document.getElementById("ai-question");
+const askButton = document.getElementById("ask-ai-btn");
+const answerBox = document.getElementById("ai-answer");
+const loadingBox = document.getElementById("ai-loading");
+const sourcesBox = document.getElementById("ai-sources");
+const questionButtons = document.querySelectorAll(".question-button");
 
 /* ==========================================================
-   HERO
+   PROFILE KNOWLEDGE BASE
+   Keep these answers aligned with the published profile.
 ========================================================== */
 
-.hero {
-
-    padding: 70px 20px;
-
-    text-align: center;
-
-    background:
-        linear-gradient(
-            135deg,
-            #172554,
-            #1d4ed8,
-            #4f46e5
-        );
-
-    color: white;
-
-    box-shadow:
-        0 10px 30px
-        rgba(30, 64, 175, 0.25);
-}
-
-.hero-content {
-    max-width: 1100px;
-    margin: auto;
-}
-
-.ai-badge {
-
-    display: inline-block;
-
-    padding: 8px 18px;
-
-    margin-bottom: 15px;
-
-    border-radius: 30px;
-
-    background:
-        rgba(255, 255, 255, 0.18);
-
-    border:
-        1px solid
-        rgba(255, 255, 255, 0.35);
-
-    font-weight: 600;
-}
-
-.hero h1 {
-
-    margin: 10px 0;
-
-    font-size:
-        clamp(32px, 5vw, 55px);
-}
-
-.hero h2 {
-
-    margin: 10px 0;
-
-    font-size:
-        clamp(18px, 3vw, 28px);
-
-    font-weight: 500;
-}
-
-.hero-description {
-
-    font-size: 18px;
-
-    margin:
-        20px auto 30px;
-
-    max-width: 850px;
-}
-
+const PROFILE_ANSWERS = [
+    {
+        matches: ["academic qualifications", "educational qualifications", "education background", "what did balaji study"],
+        title: "🎓 Balaji AI – Academic Qualifications",
+        html: `
+            <p><strong>M.Tech – Software Engineering (WILP)</strong>, BITS Pilani (July 2023).</p>
+            <p><strong>MBA</strong>, RAI Technology University, Bangalore (May 2008).</p>
+            <p><strong>B.E. – Electrical &amp; Electronics Engineering</strong>, SCSVMV University, Kancheepuram (May 2004).</p>
+        `
+    },
+    {
+        matches: ["markel", "techops", "onshore coordinator"],
+        title: "🏢 Balaji AI – Markel Inc. TechOps Project",
+        html: `
+            <p>Balaji is currently working as the <strong>Onshore Coordinator for the Markel Inc. TechOps project</strong>.</p>
+            <p>His role includes coordinating project delivery activities, facilitating stakeholder communication, following up on operational activities, and ensuring alignment between onshore and delivery teams.</p>
+        `
+    },
+    {
+        matches: ["anthropic", "claude", "gemini", "google cloud", "google's ai"],
+        title: "🤖 Balaji AI – Anthropic Claude & Google Cloud Gemini",
+        html: `
+            <p>Balaji's AI learning and development credentials cover both <strong>Anthropic Claude</strong> and <strong>Google Cloud Gemini</strong>, with a focus on enterprise AI, agent development, application integration and responsible AI.</p>
+            <p><strong>Anthropic Claude credentials and learning:</strong></p>
+            <ul>
+                <li>Claude Certified Developer – Foundations</li>
+                <li>Claude Certified Architect – Foundations</li>
+                <li>Claude Certified Associate – Foundations</li>
+                <li>Claude Code in Action</li>
+                <li>Building with the Claude API</li>
+                <li>Introduction to Model Context Protocol (MCP)</li>
+                <li>Claude on Google Cloud</li>
+                <li>Claude in Amazon Bedrock</li>
+                <li>Claude 101</li>
+                <li>AI Fluency Framework &amp; Foundations</li>
+            </ul>
+            <p><strong>Google Cloud Gemini and agentic AI:</strong></p>
+            <ul>
+                <li>Certified Partner Specialist – Gemini Enterprise Agent Development</li>
+                <li>Gemini model updates and Antigravity development learning</li>
+                <li>Agent Development Kit (ADK): building, deploying and evaluating agents</li>
+                <li>Persistent memory and enterprise agent development</li>
+                <li>Agent evaluation, optimization and cost estimation</li>
+                <li>Vertex AI Gemini API, Gemini and Streamlit application development</li>
+                <li>Multimodal RAG, Vertex AI Search and conversational applications</li>
+                <li>Generative AI foundations, prompt engineering and Responsible AI</li>
+            </ul>
+            <p>These credentials complement Balaji's practical work with Python, FastAPI, OpenAI, RAG applications and AI-agent concepts. Individual courses and badges are distinct from formal professional certifications.</p>
+        `
+    },
+    {
+        matches: ["machine learning", "mlops", "ml ops", "machine-learning"],
+        title: "🧠 Balaji AI – Machine Learning & MLOps Credentials",
+        html: `
+            <p><strong>Databricks professional certifications listed as completed (Oct 2026):</strong></p>
+            <ul>
+                <li>Databricks Certified Machine Learning Professional</li>
+                <li>Databricks Certified Machine Learning Associate</li>
+                <li>Databricks Certified Machine Learning Engineer Associate</li>
+            </ul>
+            <p><strong>Knowledge badges:</strong></p>
+            <ul>
+                <li>Machine Learning Model Development</li>
+                <li>Machine Learning Model Deployment</li>
+                <li>Machine Learning Operations</li>
+                <li>Advanced Machine Learning Operations</li>
+                <li>Machine Learning at Scale</li>
+                <li>Data Preparation for Machine Learning</li>
+            </ul>
+            <p><strong>Additional learning:</strong></p>
+            <ul>
+                <li>Machine Learning with Databricks</li>
+                <li>Feature Engineering and Feature Stores for AI and ML – Edureka</li>
+            </ul>
+            <p>This learning portfolio spans model development, data preparation, feature engineering, deployment, operationalization and scaling of machine learning workloads.</p>
+        `
+    },
+    {
+        matches: ["retail customer", "orders lakehouse", "lakehouse implementation", "retail lakehouse", "customer and orders"],
+        title: "🏗️ Balaji AI – Retail Customer & Orders Lakehouse",
+        html: `
+            <p>Balaji designed and developed an <strong>end-to-end Databricks Retail Customer &amp; Orders Lakehouse implementation</strong>.</p>
+            <p>The implementation includes:</p>
+            <ul>
+                <li>End-to-end solution architecture and project structure</li>
+                <li>PySpark notebooks for data processing</li>
+                <li>Customer and orders data transformation workflows</li>
+                <li>Data quality framework and validation approach</li>
+                <li>Lakeflow orchestration for pipeline execution</li>
+                <li>Project documentation</li>
+            </ul>
+            <p>The project demonstrates practical implementation across Lakehouse architecture, data engineering, transformation, quality controls and orchestration.</p>
+            <p><a href="https://github.com/balajil1982/retail-customer-orders-lakehouse" target="_blank" rel="noopener noreferrer">View the Retail Customer &amp; Orders Lakehouse project on GitHub</a>.</p>
+        `
+    },
+    {
+        matches: ["databricks certification", "databricks certifications", "certifications completed", "completed databricks", "databricks certified", "databricks credentials"],
+        title: "🏅 Balaji AI – Completed Databricks Certifications",
+        html: `
+            <p>Based on the credential details provided for the profile, Balaji lists the following Databricks certifications as completed:</p>
+            <ul>
+                <li><strong>Databricks Certified Data Engineer Professional</strong> – Oct 2026</li>
+                <li><strong>Databricks Certified Data Engineer Associate</strong> – Oct 2026</li>
+                <li><strong>Databricks Certified Associate Developer for Apache Spark 3.0</strong> – Feb 2021</li>
+                <li><strong>Databricks Certified Machine Learning Professional</strong> – Oct 2026</li>
+                <li><strong>Databricks Certified Machine Learning Associate</strong> – Oct 2026</li>
+                <li><strong>Databricks Certified Machine Learning Engineer Associate</strong> – Oct 2026</li>
+                <li><strong>Databricks Certified Generative AI Engineer Associate</strong> – Oct 2026</li>
+                <li><strong>Databricks Certified Context Engineer Associate</strong> – Oct 2026</li>
+            </ul>
+            <p>His wider Databricks learning portfolio also includes Lakehouse, Spark Declarative Pipelines, Lakeflow Jobs, Lakeflow Connect, performance optimization, SQL Analytics, AI Agents, Genie, RAG, Lakebase, governance and security badges or accreditations.</p>
+            <p>Professional certifications are distinguished from knowledge badges, academy accreditations and partner training. Please ensure the listed credential titles and completion dates match the issuer's credential records.</p>
+        `
+    },
+    {
+        matches: ["7-eleven", "seven eleven"],
+        title: "🏪 Balaji AI – 7-Eleven Customer 360",
+        html: `
+            <p>Balaji completed his 7-Eleven US project engagement in <strong>October 2026</strong>. His work was in enterprise data engineering, involving Azure Databricks, PySpark and Power BI.</p>
+        `
+    },
+    {
+        matches: ["professional background", "current leadership role", "about balaji", "who is balaji"],
+        title: "👨‍💼 Balaji AI – Professional Profile",
+        html: `
+            <p>Balaji Lakshminarayanan is a technology leader with <strong>20+ years of experience</strong> delivering enterprise solutions across Retail, Banking, Financial Services, Healthcare, Airlines and Media.</p>
+            <p>He is a Director – Data &amp; AI, Enterprise Data Engineering, with expertise in Azure Databricks, PySpark, Spark SQL, Delta Lake, Lakehouse architecture, Unity Catalog, Power BI, cloud data platforms and Generative AI.</p>
+            <p>His experience includes enterprise data engineering leadership, project delivery, stakeholder coordination, architecture and engineering team leadership.</p>
+        `
+    }
+];
 
 /* ==========================================================
-   BUTTONS
+   NORMALIZATION & LOCAL ANSWER MATCHING
 ========================================================== */
 
-.hero-buttons {
-
-    display: flex;
-
-    justify-content: center;
-
-    gap: 15px;
-
-    flex-wrap: wrap;
+function normalizeQuestion(value) {
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[’']/g, "")
+        .replace(/[^a-z0-9\s&-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
-.btn {
+function findLocalAnswer(question) {
+    const normalized = normalizeQuestion(question);
 
-    display: inline-block;
+    // Prefer the most specific match by checking longer phrases first.
+    const ordered = PROFILE_ANSWERS.slice().sort((a, b) => {
+        const aLength = Math.max(...a.matches.map(x => x.length));
+        const bLength = Math.max(...b.matches.map(x => x.length));
+        return bLength - aLength;
+    });
 
-    border: none;
-
-    padding:
-        12px 22px;
-
-    border-radius: 10px;
-
-    text-decoration: none;
-
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s;
+    return ordered.find(item =>
+        item.matches.some(term => normalized.includes(normalizeQuestion(term)))
+    ) || null;
 }
-
-.btn:hover {
-
-    transform:
-        translateY(-2px);
-
-    box-shadow:
-        0 8px 20px
-        rgba(0, 0, 0, 0.15);
-}
-
-.primary-btn {
-
-    background: white;
-
-    color: #1d4ed8;
-}
-
-.ai-btn {
-
-    background:
-        linear-gradient(
-            90deg,
-            #06b6d4,
-            #8b5cf6
-        );
-
-    color: white;
-}
-
 
 /* ==========================================================
-   NAVIGATION
+   DISPLAY HELPERS
 ========================================================== */
 
-.navbar {
-
-    position: sticky;
-
-    top: 0;
-
-    z-index: 1000;
-
-    display: flex;
-
-    justify-content: center;
-
-    flex-wrap: wrap;
-
-    gap: 8px;
-
-    padding: 15px;
-
-    background:
-        rgba(255,255,255,0.96);
-
-    backdrop-filter:
-        blur(10px);
-
-    box-shadow:
-        0 3px 15px
-        rgba(0,0,0,0.08);
+function showAnswer(title, html) {
+    answerBox.innerHTML = `
+        <div class="answer-title">${title}</div>
+        <div class="answer-content">${html}</div>
+    `;
 }
 
-.navbar a {
-
-    padding:
-        8px 13px;
-
-    border-radius: 8px;
-
-    color: #1e293b;
-
-    text-decoration: none;
-
-    font-weight: 600;
-
-    transition:
-        background 0.2s,
-        color 0.2s;
+function showMessage(message) {
+    showAnswer("🤖 Balaji AI", `<p>${escapeHtml(message)}</p>`);
 }
 
-.navbar a:hover {
-
-    background:
-        #dbeafe;
-
-    color:
-        #1d4ed8;
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
-
 
 /* ==========================================================
-   SECTIONS
+   SUGGESTED QUESTION BUTTONS
+   Selecting a question fills the box. User clicks Ask Balaji AI.
 ========================================================== */
 
-.section {
-
-    max-width: 1100px;
-
-    margin:
-        45px auto;
-
-    padding:
-        35px;
-
-    background:
-        rgba(255,255,255,0.92);
-
-    border-radius: 20px;
-
-    box-shadow:
-        0 10px 30px
-        rgba(15,23,42,0.08);
-}
-
-.section h2 {
-
-    color:
-        #1d4ed8;
-
-    margin-top: 0;
-
-    font-size: 30px;
-}
-
-
-/* ==========================================================
-   SKILLS
-========================================================== */
-
-.skills-grid {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(230px, 1fr)
-        );
-
-    gap: 20px;
-}
-
-.skill-card {
-
-    padding: 22px;
-
-    border-radius: 15px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #eff6ff,
-            #eef2ff
-        );
-
-    border:
-        1px solid #dbeafe;
-
-    transition:
-        transform 0.2s;
-}
-
-.skill-card:hover {
-
-    transform:
-        translateY(-5px);
-}
-
-.skill-card h3 {
-
-    color:
-        #3730a3;
-}
-
-
-/* ==========================================================
-   PROJECTS
-========================================================== */
-
-.project-grid {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(280px, 1fr)
-        );
-
-    gap: 25px;
-}
-
-.project-card {
-
-    padding: 25px;
-
-    border-radius: 16px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #eef2ff,
-            #f0fdfa
-        );
-
-    border:
-        1px solid #c7d2fe;
-}
-
-.project-icon {
-
-    font-size: 35px;
-}
-
-.project-card h3 {
-
-    color:
-        #1e3a8a;
-}
-
-.project-date {
-
-    font-weight: 700;
-
-    color:
-        #64748b;
-}
-
-
-/* ==========================================================
-   LIST
-========================================================== */
-
-.professional-list {
-
-    padding-left: 25px;
-}
-
-.professional-list li {
-
-    margin:
-        12px 0;
-}
-
-
-/* ==========================================================
-   TIMELINE
-========================================================== */
-
-.timeline {
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 25px;
-}
-
-.timeline-item {
-
-    display: flex;
-
-    gap: 20px;
-
-    padding: 22px;
-
-    border-radius: 15px;
-
-    background:
-        #f8fafc;
-
-    border-left:
-        5px solid #4f46e5;
-}
-
-.timeline-icon {
-
-    font-size: 32px;
-
-    min-width: 45px;
-}
-
-.timeline-item h3 {
-
-    margin-top: 0;
-
-    color:
-        #312e81;
-}
-
-
-/* ==========================================================
-   AI ASSISTANT
-========================================================== */
-
-.ai-section {
-
-    background:
-        linear-gradient(
-            135deg,
-            #eef2ff,
-            #ecfeff,
-            #f5f3ff
-        );
-
-    border:
-        2px solid #c7d2fe;
-}
-
-.ai-container {
-
-    max-width: 900px;
-
-    margin: auto;
-}
-
-.ai-header {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 20px;
-
-    margin-bottom: 20px;
-}
-
-.ai-logo {
-
-    width: 70px;
-
-    height: 70px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    border-radius: 20px;
-
-    font-size: 38px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #4f46e5,
-            #06b6d4
-        );
-
-    box-shadow:
-        0 10px 25px
-        rgba(79,70,229,0.25);
-}
-
-.ai-header h2 {
-
-    margin: 0;
-
-    color:
-        #312e81;
-}
-
-.ai-header p {
-
-    margin: 5px 0 0;
-}
-
-
-/* ==========================================================
-   STATUS
-========================================================== */
-
-.ai-status {
-
-    display: inline-flex;
-
-    align-items: center;
-
-    gap: 8px;
-
-    margin:
-        10px 0 18px;
-
-    padding:
-        7px 13px;
-
-    border-radius: 20px;
-
-    background:
-        #dcfce7;
-
-    color:
-        #047857;
-
-    font-size: 14px;
-
-    font-weight: 700;
-}
-
-.status-dot {
-
-    width: 9px;
-
-    height: 9px;
-
-    border-radius: 50%;
-
-    background:
-        #10b981;
-}
-
-
-/* ==========================================================
-   QUESTION INPUT
-========================================================== */
-
-.question-label {
-
-    display: block;
-
-    margin-bottom: 8px;
-
-    font-weight: 700;
-
-    color:
-        #312e81;
-}
-
-#ai-question {
-
-    width: 100%;
-
-    padding: 16px;
-
-    border:
-        2px solid #c7d2fe;
-
-    border-radius: 12px;
-
-    font-family: inherit;
-
-    font-size: 16px;
-
-    resize: vertical;
-
-    background:
-        white;
-
-    transition:
-        border-color 0.2s,
-        box-shadow 0.2s;
-}
-
-#ai-question:focus {
-
-    outline: none;
-
-    border-color:
-        #4f46e5;
-
-    box-shadow:
-        0 0 0 4px
-        rgba(79,70,229,0.12);
-}
-
-
-/* ==========================================================
-   ASK BUTTON
-========================================================== */
-
-.ask-button {
-
-    width: 100%;
-
-    margin-top: 15px;
-
-    background:
-        linear-gradient(
-            90deg,
-            #4f46e5,
-            #7c3aed,
-            #0891b2
-        );
-
-    color: white;
-
-    font-size: 17px;
-
-    padding: 15px;
-}
-
-.ask-button:disabled {
-
-    opacity: 0.6;
-
-    cursor:
-        not-allowed;
-}
-
-
-/* ==========================================================
-   LOADING
-========================================================== */
-
-.ai-loading {
-
-    display: none;
-
-    margin-top: 15px;
-
-    padding: 12px;
-
-    text-align: center;
-
-    border-radius: 10px;
-
-    background:
-        #ede9fe;
-
-    color:
-        #5b21b6;
-
-    font-weight: 600;
-}
-
-
-/* ==========================================================
-   ANSWER
-========================================================== */
-
-.ai-answer {
-
-    margin-top: 20px;
-
-    padding: 22px;
-
-    border-radius: 15px;
-
-    background:
-        white;
-
-    border-left:
-        5px solid #4f46e5;
-
-    box-shadow:
-        0 8px 20px
-        rgba(0,0,0,0.07);
-}
-
-.answer-title {
-
-    font-size: 18px;
-
-    font-weight: 800;
-
-    color:
-        #312e81;
-
-    margin-bottom: 8px;
-}
-
-.ai-answer p {
-
-    margin:
-        5px 0;
-}
-
-
-/* ==========================================================
-   SOURCES
-========================================================== */
-
-.ai-sources {
-
-    margin-top: 12px;
-
-    padding: 12px;
-
-    border-radius: 10px;
-
-    background:
-        #f8fafc;
-
-    color:
-        #64748b;
-
-    font-size: 14px;
-}
-
-.sources-title {
-
-    font-weight: 700;
-
-    margin-bottom: 5px;
-}
-
-
-/* ==========================================================
-   TRY ASKING
-========================================================== */
-
-.try-asking {
-
-    margin-top: 30px;
-}
-
-.try-asking h3 {
-
-    color:
-        #312e81;
-
-    margin-bottom: 5px;
-}
-
-.try-description {
-
-    color:
-        #64748b;
-
-    margin-top: 0;
-}
-
-
-/*
-   IMPORTANT:
-   Each question is now a real BUTTON.
-   JavaScript detects the click and places
-   the question inside the textarea.
-*/
-
-.question-grid {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(
-            2,
-            minmax(0, 1fr)
-        );
-
-    gap: 10px;
-}
-
-.question-button {
-
-    width: 100%;
-
-    padding:
-        11px 14px;
-
-    text-align: left;
-
-    border:
-        1px solid #a5b4fc;
-
-    border-radius: 12px;
-
-    background:
-        white;
-
-    color:
-        #1e3a8a;
-
-    font-family: inherit;
-
-    font-size: 14px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s,
-        color 0.2s,
-        transform 0.2s,
-        border-color 0.2s;
-}
-
-.question-button:hover {
-
-    background:
-        linear-gradient(
-            90deg,
-            #eef2ff,
-            #ecfeff
-        );
-
-    border-color:
-        #4f46e5;
-
-    color:
-        #312e81;
-
-    transform:
-        translateY(-2px);
-}
-
-.question-button:active {
-
-    transform:
-        translateY(0);
-}
-
-.question-button:focus {
-
-    outline:
-        3px solid
-        rgba(79,70,229,0.2);
-}
-
-
-/* ==========================================================
-   CONTACT
-========================================================== */
-
-.contact-section a {
-
-    color:
-        #2563eb;
-
-    text-decoration: none;
-
-    font-weight: 600;
-}
-
-.contact-section a:hover {
-
-    text-decoration:
-        underline;
-}
-
-
-/* ==========================================================
-   FOOTER
-========================================================== */
-
-footer {
-
-    text-align: center;
-
-    padding:
-        35px 20px;
-
-    background:
-        #172554;
-
-    color:
-        white;
-
-    margin-top:
-        50px;
-}
-
-footer hr {
-
-    border: 0;
-
-    border-top:
-        1px solid
-        rgba(255,255,255,0.2);
-
-    margin-bottom: 25px;
-}
-
-.powered {
-
-    font-weight: 700;
-
-    color:
-        #a5f3fc;
-}
-
-
-
-/* ==========================================================
-   CERTIFICATIONS & PROJECT CARDS
-========================================================== */
-
-.cert-intro {
-    margin: -5px 0 22px;
-    color: #475569;
-}
-
-.certification-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-    gap: 18px;
-    align-items: start;
-}
-
-.certification-card {
-    padding: 20px;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
-    border: 1px solid #dbeafe;
-    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
-    transition: transform 0.2s, box-shadow 0.2s;
-    overflow-wrap: anywhere;
-}
-
-.certification-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09);
-}
-
-.certification-card h3 {
-    margin: 0 0 12px;
-    color: #1d4ed8;
-    font-size: 18px;
-    line-height: 1.4;
-}
-
-.certification-card h4 {
-    margin: 15px 0 6px;
-    color: #3730a3;
-    font-size: 14px;
-}
-
-.certification-card ul {
-    margin: 0;
-    padding-left: 19px;
-}
-
-.certification-card li {
-    margin: 6px 0;
-    line-height: 1.5;
-    font-size: 14px;
-}
-
-.certification-card p {
-    font-size: 14px;
-}
-
-.certification-card a,
-.project-card a {
-    color: #2563eb;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.certification-card a:hover,
-.project-card a:hover {
-    text-decoration: underline;
-}
-
-.cert-note,
-.cert-disclaimer {
-    color: #64748b;
-    font-size: 13px;
-}
-
-.cert-disclaimer {
-    margin-top: 22px;
-    padding: 13px 16px;
-    border-left: 4px solid #6366f1;
-    background: #f8fafc;
-    border-radius: 8px;
-}
-
-@media (max-width: 700px) {
-    .certification-grid {
-        grid-template-columns: 1fr;
+// Delegated click handling: works even if the AI section is refreshed later.
+document.addEventListener("click", function(event) {
+    const button = event.target.closest(".question-button");
+    if (!button) return;
+
+    event.preventDefault();
+
+    const question = button.getAttribute("data-question") || button.textContent.trim();
+    if (!questionInput) {
+        console.error("Balaji AI: #ai-question textarea was not found.");
+        return;
     }
 
-    .certification-card {
-        padding: 18px;
+    questionInput.value = question;
+    questionInput.dispatchEvent(new Event("input", { bubbles: true }));
+    questionInput.focus();
+
+    // Selecting a suggested question now submits it automatically.
+    askBalajiAI();
+});
+
+/* ==========================================================
+   ASK BALAJI AI
+========================================================== */
+
+async function askBalajiAI() {
+    if (!questionInput || !answerBox || !askButton) return;
+
+    const question = questionInput.value.trim();
+
+    if (!question) {
+        showMessage("Please select a suggested question or type a question in the text box.");
+        questionInput.focus();
+        return;
+    }
+
+    if (loadingBox) loadingBox.style.display = "block";
+    if (sourcesBox) sourcesBox.innerHTML = "";
+    askButton.disabled = true;
+
+    // First use the website's local profile knowledge. This makes the
+    // supported profile questions work even if the Render service is asleep.
+    const localAnswer = findLocalAnswer(question);
+
+    if (localAnswer) {
+        showAnswer(localAnswer.title, localAnswer.html);
+        if (loadingBox) loadingBox.style.display = "none";
+        askButton.disabled = false;
+        return;
+    }
+
+    // For questions not covered locally, use the existing Render AI backend.
+    showMessage("Thinking...");
+
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+        let response;
+        try {
+            response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: question }),
+                signal: controller.signal
+            });
+        } finally {
+            clearTimeout(timeoutId);
+        }
+
+        if (!response.ok) {
+            throw new Error(`AI service returned HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const answer = data.answer || data.response || data.result;
+
+        if (!answer) {
+            throw new Error("The AI service returned an empty answer.");
+        }
+
+        showAnswer("🤖 Balaji AI", `<p>${escapeHtml(answer).replace(/\r\n|\n/g, "<br>")}</p>`);
+
+        if (sourcesBox && Array.isArray(data.sources) && data.sources.length) {
+            sourcesBox.textContent = "📚 Sources: " + data.sources.join(", ");
+        }
+
+    } catch (error) {
+        console.error("Balaji AI Error:", error);
+
+        const message = error.name === "AbortError"
+            ? "The AI service took too long to respond. Please try again."
+            : "I couldn't connect to the AI service for this question. The profile questions covered by the website's built-in answers should still work. Please try again in a moment.";
+
+        showMessage(message);
+    } finally {
+        if (askButton) askButton.disabled = false;
+        if (loadingBox) loadingBox.style.display = "none";
     }
 }
 
-
 /* ==========================================================
-   MOBILE
+   ASK BUTTON & ENTER KEY
 ========================================================== */
 
-@media (max-width: 700px) {
+if (askButton) {
+    askButton.addEventListener("click", askBalajiAI);
+}
 
-    .section {
-
-        margin:
-            25px 12px;
-
-        padding:
-            22px;
-    }
-
-    .navbar {
-
-        gap: 3px;
-
-        padding: 10px 5px;
-    }
-
-    .navbar a {
-
-        font-size: 13px;
-
-        padding:
-            6px 8px;
-    }
-
-    .ai-header {
-
-        align-items:
-            flex-start;
-    }
-
-    .ai-logo {
-
-        width: 55px;
-
-        height: 55px;
-
-        font-size: 28px;
-    }
-
-    .question-grid {
-
-        grid-template-columns:
-            1fr;
-    }
-
-    .timeline-item {
-
-        flex-direction:
-            column;
-
-        gap: 5px;
-    }
-
+if (questionInput) {
+    questionInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            askBalajiAI();
+        }
+    });
 }
