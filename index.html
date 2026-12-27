@@ -8,6 +8,40 @@
     <title>Balaji Lakshminarayanan | Director | Data & AI</title>
 
     <link rel="stylesheet" href="style.css">
+
+<style id="balaji-ai-question-critical-css">
+.question-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:10px !important;
+  margin-top:12px !important;
+}
+.question-button {
+  display:block !important;
+  width:100% !important;
+  min-height:46px !important;
+  padding:11px 14px !important;
+  border:1px solid #a5b4fc !important;
+  border-radius:12px !important;
+  background:#fff !important;
+  color:#1e3a8a !important;
+  font:600 14px/1.4 inherit !important;
+  text-align:left !important;
+  white-space:normal !important;
+  cursor:pointer !important;
+  pointer-events:auto !important;
+  touch-action:manipulation !important;
+}
+.question-button:hover,.question-button:focus {
+  background:#eef2ff !important;
+  border-color:#4f46e5 !important;
+  outline:2px solid rgba(79,70,229,.18) !important;
+}
+@media(max-width:640px) {
+  .question-grid { grid-template-columns:1fr !important; }
+}
+</style>
+
 </head>
 
 <body>
@@ -209,7 +243,7 @@
 
     <div class="project-grid">
 
-        <div class="project-card">
+         <div class="project-card">
             <div class="project-icon">🏢</div>
             <h3>Markel Inc. – TechOps Project</h3>
             <span class="project-date">Current – Onshore Coordinator</span>
@@ -231,7 +265,7 @@
             </p>
         </div>
 
-        <div class="project-card">
+       <div class="project-card">
             <div class="project-icon">🏗️</div>
             <h3>Retail Customer & Orders Lakehouse – Databricks</h3>
             <span class="project-date">Personal end-to-end implementation</span>
@@ -820,50 +854,49 @@
             </h3>
 
             <p class="try-description">
-                Click any question below. It will automatically
-                appear in the text box above.
+                Click any question below to automatically ask Balaji AI and view the answer.
             </p>
 
 
             <div class="question-grid">
 
-                <button type="button" class="question-button" data-question="What are Balaji's completed Databricks certifications?">
+                <button type="button" class="question-button" data-question="What are Balaji's completed Databricks certifications?" onclick="selectAIQuestion(this)">
                     What are Balaji's completed Databricks certifications?
                 </button>
 
-                <button type="button" class="question-button" data-question="What is Balaji's experience with Anthropic Claude and Google Cloud Gemini?">
+                <button type="button" class="question-button" data-question="What is Balaji's experience with Anthropic Claude and Google Cloud Gemini?" onclick="selectAIQuestion(this)">
                     What is Balaji's experience with Anthropic Claude and Google Cloud Gemini?
                 </button>
 
-                <button type="button" class="question-button" data-question="What are Balaji's academic qualifications?">
+                <button type="button" class="question-button" data-question="What are Balaji's academic qualifications?" onclick="selectAIQuestion(this)">
                     What are Balaji's academic qualifications?
                 </button>
 
-                <button type="button" class="question-button" data-question="What are Balaji's Machine Learning and MLOps credentials?">
+                <button type="button" class="question-button" data-question="What are Balaji's Machine Learning and MLOps credentials?" onclick="selectAIQuestion(this)">
                     What are Balaji's Machine Learning and MLOps credentials?
                 </button>
 
-                <button type="button" class="question-button" data-question="Describe Balaji's end-to-end Retail Customer and Orders Lakehouse implementation.">
+                <button type="button" class="question-button" data-question="Describe Balaji's end-to-end Retail Customer and Orders Lakehouse implementation." onclick="selectAIQuestion(this)">
                     Describe Balaji's end-to-end Retail Customer and Orders Lakehouse implementation.
                 </button>
 
-                <button type="button" class="question-button" data-question="What is Balaji's current role in the Markel TechOps project?">
+                <button type="button" class="question-button" data-question="What is Balaji's current role in the Markel TechOps project?" onclick="selectAIQuestion(this)">
                     What is Balaji's current role in the Markel TechOps project?
                 </button>
 
-                <button type="button" class="question-button" data-question="What is Balaji's Azure Databricks and Lakehouse expertise?">
+                <button type="button" class="question-button" data-question="What is Balaji's Azure Databricks and Lakehouse expertise?" onclick="selectAIQuestion(this)">
                     What is Balaji's Azure Databricks and Lakehouse expertise?
                 </button>
 
-                <button type="button" class="question-button" data-question="What is Balaji's experience in project management, Agile delivery and leadership?">
+                <button type="button" class="question-button" data-question="What is Balaji's experience in project management, Agile delivery and leadership?" onclick="selectAIQuestion(this)">
                     What is Balaji's experience in project management, Agile delivery and leadership?
                 </button>
 
-                <button type="button" class="question-button" data-question="What is Balaji's experience with Power BI, DAX and enterprise reporting?">
+                <button type="button" class="question-button" data-question="What is Balaji's experience with Power BI, DAX and enterprise reporting?" onclick="selectAIQuestion(this)">
                     What is Balaji's experience with Power BI, DAX and enterprise reporting?
                 </button>
 
-                <button type="button" class="question-button" data-question="Which industries has Balaji supported during his career?">
+                <button type="button" class="question-button" data-question="Which industries has Balaji supported during his career?" onclick="selectAIQuestion(this)">
                     Which industries has Balaji supported during his career?
                 </button>
 
