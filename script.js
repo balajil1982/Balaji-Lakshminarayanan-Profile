@@ -113,6 +113,23 @@ async function askBalajiAI() {
     }
 
 
+
+    // Answer the education question from the verified profile details on this page.
+    const normalizedQuestion = question.toLowerCase().replace(/[’']/g, "'");
+    if (
+        normalizedQuestion.includes("academic qualifications") ||
+        normalizedQuestion.includes("educational qualifications")
+    ) {
+        answerBox.innerHTML = `
+            <div class="answer-title">🎓 Balaji AI – Academic Qualifications</div>
+            <p><strong>M.Tech – Software Engineering (WILP)</strong>, BITS Pilani (July 2023).</p>
+            <p><strong>MBA</strong>, RAI Technology University, Bangalore (May 2008).</p>
+            <p><strong>B.E. – Electrical &amp; Electronics Engineering</strong>, SCSVMV University, Kancheepuram (May 2004).</p>
+        `;
+        sourcesBox.innerHTML = "";
+        return;
+    }
+
     /*
        Disable button
     */
